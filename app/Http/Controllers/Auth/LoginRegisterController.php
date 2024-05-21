@@ -16,7 +16,7 @@ class LoginRegisterController extends Controller
     public function __construct()
     {
         $this->middleware('guest')->except([
-            'logout', 'dashboard'
+            'logout', 'dashboard', 'events', 'profile'
         ]);
     }
 
@@ -80,6 +80,15 @@ class LoginRegisterController extends Controller
             'password' => 'required'
         ]);
 
+        $user = User::where('email', $credentials['email'])->first();
+
+        if ($user && !$user->email_verified_at) {
+            return back()->withErrors([
+                'email' => 'Your email address is not verified. Please check your email.',
+            ])->onlyInput('email');
+        }
+
+
         if(Auth::attempt($credentials))
         {
             $request->session()->regenerate();
@@ -90,6 +99,7 @@ class LoginRegisterController extends Controller
         return back()->withErrors([
             'email' => 'Your provided credentials do not match in our records.',
         ])->onlyInput('email');
+
 
     } 
     
